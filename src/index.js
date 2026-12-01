@@ -20,6 +20,21 @@ const letters = Object.values(mobileKeyboardMap)
     .reduce((list, item) => list.concat(item), []);
 
 /**
+ * Strip diacritics, so letters like "ą" or "é" map to their base letter.
+ * "ł" and "Ł" have no NFD decomposition, so they are replaced explicitly.
+ *
+ * @param {string} text - Text with optional diacritics.
+ * @returns {string} Text without diacritics.
+ */
+function removeDiacritics(text) {
+    return text
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/ł/g, 'l')
+        .replace(/Ł/g, 'L');
+}
+
+/**
  * @param {string} char - Single element of phone number.
  * @returns {string|null} Translated letters to number.
  */
@@ -48,9 +63,15 @@ function translateSingleChar(char) {
  *
  * @param {string} phoneNumber - Phone number with letters.
  * @returns {string} Translated phone number without letters.
+ * @throws {TypeError} When phoneNumber is not a string.
  */
 function translate(phoneNumber) {
-    return phoneNumber
+    if (typeof phoneNumber !== 'string') {
+        const type = phoneNumber === null ? 'null' : typeof phoneNumber;
+        throw new TypeError(`phoneNumber must be a string, got ${type}`);
+    }
+
+    return removeDiacritics(phoneNumber)
         .split('')
         .map(translateSingleChar)
         .join('');

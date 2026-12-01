@@ -277,3 +277,37 @@ describe('Numbers on Mobile Keyboard', () => {
         expect(translator.translate('0123456789')).toEqual('0123456789');
     });
 });
+
+describe('Diacritics', () => {
+    it('should translate Polish letters with diacritics', () => {
+        expect(translator.translate('ąbc')).toEqual('222');
+    });
+
+    it('should translate all Polish diacritics', () => {
+        expect(translator.translate('ąćęłńóśźż')).toEqual('223566799');
+    });
+
+    it('should translate uppercase Polish diacritics', () => {
+        expect(translator.translate('ĄĆĘŁŃÓŚŹŻ')).toEqual('223566799');
+    });
+
+    it('should translate other Latin diacritics', () => {
+        expect(translator.translate('éüñ')).toEqual('386');
+    });
+});
+
+describe('Invalid Input', () => {
+    it('should throw a readable TypeError for a number', () => {
+        expect(() => translator.translate(48600123456))
+            .toThrow(new TypeError('phoneNumber must be a string, got number'));
+    });
+
+    it('should throw a TypeError for undefined', () => {
+        expect(() => translator.translate()).toThrow(TypeError);
+    });
+
+    it('should throw a TypeError for null', () => {
+        expect(() => translator.translate(null))
+            .toThrow(new TypeError('phoneNumber must be a string, got null'));
+    });
+});

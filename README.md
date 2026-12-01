@@ -25,16 +25,33 @@ mobile-keyboard-translator 1-800-FLOWERS
 1-800-3569377
 ```
 
+A number that starts with a dash would be read as an option, so put `--` before it:
+
+```bash
+mobile-keyboard-translator -- -800-ABC
+-800-222
+```
+
 ```bash
 mobile-keyboard-translator -h
+Usage: mobile-keyboard-translator [options] [--] <number>
 
-  Usage: mobile-keyboard-translator [options] <number>
+Options:
+  -V, --version  output the version number
+  -h, --help     output usage information
 
+Use -- before a number that starts with a dash, e.g.:
+  mobile-keyboard-translator -- -800-ABC
+```
 
-  Options:
+## API
 
-    -V, --version  output the version number
-    -h, --help     output usage information
+```js
+const { translate } = require('mobile-keyboard-translator');
+
+translate('1-800-FLOWERS'); // '1-800-3569377'
+translate('ąbc'); // '222' (diacritics are mapped to the base letter)
+translate(48600123456); // throws TypeError: phoneNumber must be a string, got number
 ```
 
 ## Purpose
